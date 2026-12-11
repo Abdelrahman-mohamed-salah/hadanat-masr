@@ -52,6 +52,22 @@
     <div class="hm-cap" id="cap"></div>
     <div class="hm-err" id="msg" role="alert" aria-live="assertive"></div>
     <button class="btn btn-navy btn-block" type="submit" id="go">دخول</button>
+    <p class="muted" style="margin:10px 0 0;font-size:.88rem;text-align:center">
+      نسيت الباسورد؟ <a href="#" id="toForgot">ابعتلي رابط استعادة</a>
+    </p>
+  </form>
+
+  <form id="forgot" class="card" hidden style="max-width:420px;margin:0 0 40px" novalidate>
+    <div class="field">
+      <label for="fEmail">إيميل الحساب</label>
+      <input type="email" id="fEmail" dir="ltr" style="text-align:start" autocomplete="username">
+    </div>
+    <div class="hm-cap" id="capForgot"></div>
+    <div class="hm-err" id="fMsg" role="alert" aria-live="assertive"></div>
+    <button class="btn btn-navy btn-block" type="submit" id="fGo">ابعت رابط الاستعادة</button>
+    <p class="muted" style="margin:10px 0 0;font-size:.85rem;text-align:center">
+      <a href="#" id="toLogin">رجوع للدخول</a>
+    </p>
   </form>
 
   <section id="panel" hidden>
@@ -143,10 +159,50 @@
       await HM.signIn($('email').value.trim(), $('pass').value, 'cap');
       await load();
     } catch (err) {
+      $('msg').style.color = '';
       $('msg').textContent = /invalid|credentials|grant/i.test(err.message || '') ? 'الإيميل أو الباسورد مش صح.' : (err.message || 'حصلت مشكلة.');
       HM.captchaReset('cap');
     } finally {
       $('go').disabled = false;
+    }
+  });
+
+  /* ---------------- نسيت الباسورد ---------------- */
+  const forgot = $('forgot');
+  let capForgotReady = false;
+
+  function showForgot(on) {
+    forgot.hidden = !on;
+    $('login').hidden = on;
+    $('fMsg').textContent = '';
+    if (on) {
+      if (!$('fEmail').value) $('fEmail').value = $('email').value.trim();
+      if (!capForgotReady) {
+        HM.captchaMount('capForgot').then(function () { capForgotReady = true; }).catch(function () {});
+      }
+      $('fEmail').focus();
+    }
+  }
+  $('toForgot').addEventListener('click', function (e) { e.preventDefault(); showForgot(true); });
+  $('toLogin').addEventListener('click', function (e) { e.preventDefault(); showForgot(false); });
+
+  forgot.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('fMsg').textContent = '';
+    const em = $('fEmail').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('fMsg').textContent = 'اكتب إيميل صحيح.'; return; }
+    $('fGo').disabled = true;
+    try {
+      await HM.recoverPassword(em, 'capForgot', new URL('reset.html', location.href).href);
+      showForgot(false);
+      $('msg').style.color = '#17643a';
+      $('msg').textContent = 'لو الإيميل ده مسجل عندنا، هيوصلك رابط تعمل بيه باسورد جديد. اتفقد الوارد والـ Spam.';
+      HM.captchaReset('capForgot');
+    } catch (err) {
+      $('fMsg').textContent = err.message || 'مش قادر أبعت الرابط دلوقتي. جرّب تاني.';
+      HM.captchaReset('capForgot');
+    } finally {
+      $('fGo').disabled = false;
     }
   });
 
