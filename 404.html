@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل ولي أمر — حضانات مصر</title>
+<meta name="theme-color" content="#c62f89">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hm-top { padding: 26px 0 10px; }
+  .hm-top h1 { font-size: 1.45rem; margin: 0 0 6px; }
+  .muted { color: #6b7280; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-cap { margin: 14px 0 4px; min-height: 65px; }
+  .hm-nur { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px 16px; text-align: center; }
+  .hm-nur b { color: #c62f89; font-size: 1.1rem; }
+  .hm-ok { border: 1px solid #b7e4c7; background: #f2fbf5; border-radius: 14px; padding: 16px; }
+  .hm-ok h2 { margin: 0 0 8px; font-size: 1.05rem; color: #17643a; }
+  .hm-note { border: 1px solid #f5d9a8; background: #fffaf0; border-radius: 14px; padding: 14px 16px; }
+  .hm-note h2 { margin: 0 0 6px; font-size: 1rem; color: #8a5a00; }
+  ul.hm-req { margin: 8px 0 0; padding-inline-start: 20px; }
+</style>
+</head>
+<body>
+<main class="wrap wrap-narrow">
+  <div id="app"><p class="muted">بنجهز الصفحة…</p></div>
+</main>
+<script>
+  /* جيت من لينك حضانة على شكل /<slug> — نستخرج الاسم من المسار.
+     المسار على GitHub Pages: /hadanat-masr/<slug> */
+  (function () {
+    var parts = location.pathname.split('/').filter(Boolean);
+    var slug = '';
+    if (parts.length >= 2) slug = parts[1];
+    else if (parts.length === 1 && !/\.html?$/i.test(parts[0])) slug = parts[0];
+    window.HM_JOIN_SLUG = String(slug || '').toLowerCase();
+  })();
+</script>
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script src="join.js"></script>
+</body>
+</html>
