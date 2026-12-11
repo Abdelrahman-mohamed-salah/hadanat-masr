@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعديل حضانة — حضانات مصر</title>
+<meta name="theme-color" content="#273a5e">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hm-top { padding: 26px 0 10px; }
+  .hm-top h1 { font-size: 1.45rem; margin: 0 0 6px; }
+  .muted { color: #6b7280; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-ok { color: #17643a; font-weight: 700; min-height: 1.4em; }
+  .hm-cap { margin: 12px 0 4px; min-height: 65px; }
+  .hm-row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 640px) { .hm-row { grid-template-columns: 1fr; } }
+  .hm-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; margin: 14px 0; }
+  .hm-card .field { margin-bottom: 12px; }
+  .hm-card .field:last-child { margin-bottom: 0; }
+  h2.hm-h { font-size: 1.05rem; margin: 22px 0 6px; }
+  .hm-back { display: inline-block; margin: 0 0 8px; color: #273a5e; font-size: .9rem; }
+  .hm-chk { display: flex; gap: 8px; align-items: center; font-weight: 700; color: #273a5e; }
+  .hm-chk input { width: 18px; height: 18px; }
+  .hm-actions { display: flex; gap: 10px; margin: 12px 0 50px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main class="wrap wrap-narrow">
+  <div class="hm-top">
+    <a class="hm-back" href="platform.html">→ رجوع لوحة المالك</a>
+    <h1>تعديل حضانة</h1>
+    <p class="muted" id="sub">—</p>
+  </div>
+
+  <form id="login" class="card" style="max-width:420px;margin:18px 0 40px" novalidate hidden>
+    <div class="field">
+      <label for="email">إيميل المالك</label>
+      <input type="email" id="email" dir="ltr" style="text-align:start" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="pass">الباسورد</label>
+      <input type="password" id="pass" dir="ltr" style="text-align:start" autocomplete="current-password">
+    </div>
+    <div class="hm-cap" id="cap"></div>
+    <div class="hm-err" id="loginMsg" role="alert" aria-live="assertive"></div>
+    <button class="btn btn-navy btn-block" type="submit" id="go">دخول</button>
+  </form>
+
+  <form id="edit" novalidate hidden>
+    <h2 class="hm-h">بيانات الحضانة</h2>
+    <div class="hm-card">
+      <div class="hm-row">
+        <div class="field"><label for="fName">الاسم</label><input type="text" id="fName"></div>
+        <div class="field"><label for="fCity">المدينة</label><input type="text" id="fCity"></div>
+      </div>
+      <div class="hm-row">
+        <div class="field"><label for="fSlug">الرابط (اللي بيدخل منه أولياء الأمور)</label><input type="text" id="fSlug" dir="ltr" style="text-align:start" placeholder="talae-aliman"></div>
+        <div class="field"><label for="fPhone">التليفون</label><input type="tel" id="fPhone" dir="ltr" style="text-align:start"></div>
+      </div>
+      <div class="hm-row">
+        <div class="field"><label for="fEmail">إيميل الحضانة</label><input type="email" id="fEmail" dir="ltr" style="text-align:start"></div>
+        <div class="field"><label for="fStatus">الحالة</label>
+          <select id="fStatus">
+            <option value="active">شغالة</option>
+            <option value="suspended">موقوفة</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="hm-chk" for="fListed"><input type="checkbox" id="fListed"> ظاهرة في قائمة الحضانات اللي أولياء الأمور بيختاروا منها</label>
+      </div>
+    </div>
+
+    <h2 class="hm-h">الإعدادات</h2>
+    <div class="hm-card">
+      <div class="hm-row">
+        <div class="field"><label for="sDirector">مدير الحضانة</label><input type="text" id="sDirector"></div>
+        <div class="field"><label for="sAddress">العنوان</label><input type="text" id="sAddress"></div>
+      </div>
+      <div class="hm-row">
+        <div class="field"><label for="sPhone2">تليفون تاني</label><input type="tel" id="sPhone2" dir="ltr" style="text-align:start"></div>
+        <div class="field"><label for="sWa">واتساب</label><input type="tel" id="sWa" dir="ltr" style="text-align:start"></div>
+      </div>
+      <div class="hm-row">
+        <div class="field"><label for="sDays">أيام العمل</label><input type="text" id="sDays" placeholder="السبت - الخميس"></div>
+        <div class="field"><label for="sHours">المواعيد</label><input type="text" id="sHours" placeholder="8 ص - 3 م"></div>
+      </div>
+      <div class="hm-row">
+        <div class="field"><label for="sFee">الرسم الشهري (جنيه)</label><input type="number" id="sFee" min="0" step="1" dir="ltr" style="text-align:start"></div>
+        <div class="field"><label for="sAbout">نبذة قصيرة</label><input type="text" id="sAbout"></div>
+      </div>
+    </div>
+
+    <div class="hm-err" id="msg" role="alert" aria-live="assertive"></div>
+    <div class="hm-ok" id="okMsg" role="status" aria-live="polite"></div>
+    <div class="hm-actions">
+      <button class="btn btn-navy" type="submit" id="save">حفظ التعديلات</button>
+      <a class="btn btn-ghost" href="platform.html" style="text-decoration:none">إلغاء</a>
+    </div>
+  </form>
+</main>
+
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script>
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const id = new URLSearchParams(location.search).get('id') || '';
+  let loaded = null;
+
+  function fill(n, s) {
+    $('fName').value = n.name || '';
+    $('fCity').value = n.city || '';
+    $('fSlug').value = n.slug || '';
+    $('fPhone').value = n.phone || '';
+    $('fEmail').value = n.email || '';
+    $('fStatus').value = (n.status === 'suspended') ? 'suspended' : 'active';
+    $('fListed').checked = !!n.listed;
+    $('sDirector').value = s.director || '';
+    $('sAddress').value = s.address || '';
+    $('sPhone2').value = s.phone2 || '';
+    $('sWa').value = s.whatsapp || '';
+    $('sDays').value = s.hours_days || '';
+    $('sHours').value = s.hours || '';
+    $('sFee').value = (s.fee == null ? '' : s.fee);
+    $('sAbout').value = s.about_short || '';
+  }
+
+  async function load() {
+    $('msg').textContent = '';
+    if (!id) {
+      $('msg').textContent = 'الحضانة مش محددة. ارجع للوحة المالك واختار حضانة.';
+      return;
+    }
+    try {
+      const out = await HM.rpc('platform_nursery_get', { p_id: id });
+      const n = (out && out.nursery) || {};
+      const s = (out && out.settings) || {};
+      loaded = out;
+      fill(n, s);
+      $('sub').textContent = 'الرابط الحالي: ' + (n.slug || '—');
+      $('login').hidden = true;
+      $('edit').hidden = false;
+    } catch (err) {
+      const m = err.message || '';
+      $('msg').textContent = /JWT|token|لازم تسجل/i.test(m) ? 'سجل دخول بحساب مالك المنصة الأول.' : (m || 'مش قادر أجيب بيانات الحضانة.');
+      if (!HM.session()) { $('login').hidden = false; $('edit').hidden = true; }
+    }
+  }
+
+  HM.captchaMount('cap').catch(function () {});
+
+  $('login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('go').disabled = true;
+    $('loginMsg').textContent = '';
+    try {
+      await HM.signIn($('email').value.trim(), $('pass').value, 'cap');
+      await load();
+    } catch (err) {
+      $('loginMsg').textContent = /invalid|credentials|grant/i.test(err.message || '') ? 'الإيميل أو الباسورد مش صح.' : (err.message || 'حصلت مشكلة.');
+      HM.captchaReset('cap');
+    } finally {
+      $('go').disabled = false;
+    }
+  });
+
+  $('edit').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!id) return;
+    $('save').disabled = true;
+    $('msg').textContent = '';
+    $('okMsg').textContent = '';
+    const payload = {
+      name: $('fName').value.trim(),
+      city: $('fCity').value.trim(),
+      slug: $('fSlug').value.trim().toLowerCase(),
+      phone: $('fPhone').value.trim(),
+      email: $('fEmail').value.trim(),
+      status: $('fStatus').value,
+      listed: $('fListed').checked,
+      settings: {
+        director: $('sDirector').value.trim(),
+        address: $('sAddress').value.trim(),
+        phone2: $('sPhone2').value.trim(),
+        whatsapp: $('sWa').value.trim(),
+        hours_days: $('sDays').value.trim(),
+        hours: $('sHours').value.trim(),
+        fee: $('sFee').value.trim(),
+        about_short: $('sAbout').value.trim()
+      }
+    };
+    try {
+      const out = await HM.rpc('platform_nursery_save', { p_id: id, p: payload });
+      await load();
+      $('okMsg').textContent = 'اتحفظ. الرابط بقى: ' + ((out && out.slug) || payload.slug);
+    } catch (err) {
+      $('msg').textContent = err.message || 'مش قادر أحفظ التعديلات.';
+    } finally {
+      $('save').disabled = false;
+    }
+  });
+
+  if (HM.session()) load(); else { $('login').hidden = false; }
+})();
+</script>
+</body>
+</html>
