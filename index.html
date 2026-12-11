@@ -136,7 +136,7 @@
   showTab('login');
 
   /* قائمة الحضانات المسجلة */
-  HM.rpc('nurseries_public', {}).then(function (rows) {
+  HM.req('/rest/v1/rpc/nurseries_public', { method: 'POST', json: {} }).then(function (rows) {
     nurseries = rows || [];
     $('sNur').innerHTML = '<option value="">اختار حضانتك</option>' + nurseries.map(function (n) {
       return '<option value="' + esc(n.slug) + '">' + esc(n.name) + (n.city ? ' — ' + esc(n.city) : '') + '</option>';
