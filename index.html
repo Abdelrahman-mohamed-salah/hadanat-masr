@@ -3,41 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حضانات مصر</title>
+<title>حضانات مصر — دخول وتسجيل</title>
 <meta name="theme-color" content="#c62f89">
 <link rel="stylesheet" href="style.css">
 <style>
-  .hm-hero { padding: 40px 0 10px; }
-  .hm-hero h1 { font-size: 1.7rem; margin: 0 0 10px; }
-  .hm-hero p { margin: 0; color: #6b7280; }
-  .hm-links { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin: 26px 0 50px; }
-  @media (max-width: 760px) { .hm-links { grid-template-columns: 1fr; } }
-  .hm-link { display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 18px; text-decoration: none; color: inherit; }
-  .hm-link b { display: block; color: #273a5e; font-size: 1.05rem; margin-bottom: 6px; }
-  .hm-link span { color: #6b7280; font-size: .88rem; }
-  .hm-link:hover { border-color: #c62f89; }
+  .hm-top { padding: 26px 0 8px; text-align: center; }
+  .hm-top h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  .muted { color: #6b7280; }
+  .hm-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f3f4f6; border-radius: 12px; padding: 5px; margin-bottom: 18px; }
+  .hm-tabs button { border: 0; background: none; font: inherit; font-weight: 700; padding: 9px 6px; border-radius: 9px; color: #6b7280; cursor: pointer; }
+  .hm-tabs button.on { background: #fff; color: #c62f89; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .hm-cap { margin: 14px 0 4px; min-height: 65px; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-ok { border: 1px solid #b7e4c7; background: #f2fbf5; border-radius: 14px; padding: 16px; margin-top: 16px; }
+  .hm-ok h2 { margin: 0 0 8px; font-size: 1.05rem; color: #17643a; }
+  .hm-note { border: 1px solid #f5d9a8; background: #fffaf0; border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+  .hm-note h2 { margin: 0 0 6px; font-size: 1rem; color: #8a5a00; }
+  .hm-sep { display: flex; align-items: center; gap: 10px; color: #9ca3af; font-size: .82rem; margin: 22px 0 12px; }
+  .hm-sep::before, .hm-sep::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+  .hm-card { margin: 18px 0 30px; }
+  .hm-nur { display: block; text-align: center; background: #fff; border: 1px dashed #c62f89; border-radius: 14px; padding: 14px; text-decoration: none; color: #273a5e; }
+  .hm-nur b { color: #c62f89; }
+  .hm-pick { display: grid; gap: 10px; margin: 12px 0 16px; }
+  .hm-pick label { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+  .hm-pick label.hit { border-color: #c62f89; background: #fff5fb; }
+  .hm-pick input { margin-top: 4px; }
+  .hm-pick b { display: block; color: #273a5e; }
+  .hm-pick span { color: #6b7280; font-size: .84rem; }
+  select { font: inherit; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; width: 100%; }
 </style>
 </head>
 <body>
-<main class="wrap">
-  <div class="hm-hero">
+<main class="wrap wrap-narrow">
+  <div class="hm-top">
     <h1>حضانات مصر</h1>
-    <p>منصة واحدة، وكل حضانة ليها حسابها وبياناتها لوحدها.</p>
+    <p class="muted">حساب واحد لولي الأمر، ولوحة لكل حضانة.</p>
   </div>
-  <div class="hm-links">
-    <a class="hm-link" href="signup.html">
-      <b>سجّل حضانتك</b>
-      <span>تسجيل حضانة جديدة: حساب، ورابط، ولوحة.</span>
-    </a>
-    <a class="hm-link" href="nursery.html">
-      <b>لوحة الحضانة</b>
-      <span>دخول بحساب الحضانة: الأطفال والمدفوعات والحضور.</span>
-    </a>
-    <a class="hm-link" href="platform.html">
-      <b>لوحة مالك المنصة</b>
-      <span>كل الحضانات المشتركة وأعدادها (لمالك المنصة بس).</span>
-    </a>
+
+  <div class="card hm-card">
+    <div class="hm-tabs" role="tablist">
+      <button type="button" id="tabLogin" class="on" role="tab">دخول</button>
+      <button type="button" id="tabSignup" role="tab">حساب جديد</button>
+    </div>
+
+    <!-- ================= دخول ================= -->
+    <form id="fLogin" novalidate>
+      <div class="field">
+        <label for="lEmail">الإيميل</label>
+        <input type="email" id="lEmail" dir="ltr" style="text-align:start" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="lPass">الباسورد</label>
+        <input type="password" id="lPass" dir="ltr" style="text-align:start" autocomplete="current-password">
+      </div>
+      <div class="hm-cap" id="capLogin"></div>
+      <div class="hm-err" id="lMsg" role="alert" aria-live="assertive"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="lGo">دخول</button>
+    </form>
+
+    <!-- ================= حساب جديد ================= -->
+    <form id="fSignup" hidden novalidate>
+      <div class="field">
+        <label for="sName">اسمك</label>
+        <input type="text" id="sName" autocomplete="name" placeholder="مثال: محمد أحمد">
+      </div>
+      <div class="field">
+        <label for="sPhone">رقم الموبايل <span class="req">*</span></label>
+        <input type="tel" id="sPhone" dir="ltr" style="text-align:start" placeholder="01xxxxxxxxx" autocomplete="tel">
+        <div class="muted" style="font-size:.8rem">لو الرقم ده مسجل عند حضانتك، هنعرف نقترحهالك.</div>
+      </div>
+      <div class="field">
+        <label for="sNur">حضانتك <span class="req">*</span></label>
+        <select id="sNur">
+          <option value="">بنجيب قائمة الحضانات…</option>
+        </select>
+        <div class="muted" style="font-size:.8rem">لو حضانتك مش في القائمة، اطلب منها لينك التسجيل بتاعها.</div>
+      </div>
+      <div class="field">
+        <label for="sEmail">الإيميل (هو حساب الدخول) <span class="req">*</span></label>
+        <input type="email" id="sEmail" dir="ltr" style="text-align:start" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="sPass">الباسورد <span class="req">*</span></label>
+        <input type="password" id="sPass" dir="ltr" style="text-align:start" autocomplete="new-password">
+        <div class="muted" style="font-size:.8rem">6 حروف أو أرقام على الأقل.</div>
+      </div>
+      <div class="hm-cap" id="capSignup"></div>
+      <div class="hm-err" id="sMsg" role="alert" aria-live="assertive"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="sGo">إنشاء حساب</button>
+    </form>
+
+    <div id="out" hidden></div>
   </div>
+
+  <div class="hm-sep">أو</div>
+
+  <a class="hm-nur" href="signup.html">
+    <b>تسجيل حضانة</b><br>
+    <span class="muted">عندك حضانة؟ اعمل حسابها ولوحتها في دقيقتين.</span>
+  </a>
 </main>
+
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var login = $('fLogin'), signup = $('fSignup'), out = $('out');
+  var cap = { login: false, signup: false };
+  var nurseries = [];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function showTab(which) {
+    var isLogin = which === 'login';
+    $('tabLogin').classList.toggle('on', isLogin);
+    $('tabSignup').classList.toggle('on', !isLogin);
+    login.hidden = !isLogin;
+    signup.hidden = isLogin;
+    out.hidden = true;
+    var id = isLogin ? 'capLogin' : 'capSignup';
+    if (!cap[which]) {
+      HM.captchaMount(id).then(function () { cap[which] = true; }).catch(function () {});
+    }
+  }
+  $('tabLogin').addEventListener('click', function () { showTab('login'); });
+  $('tabSignup').addEventListener('click', function () { showTab('signup'); });
+  showTab('login');
+
+  /* قائمة الحضانات المسجلة */
+  HM.rpc('nurseries_public', {}).then(function (rows) {
+    nurseries = rows || [];
+    $('sNur').innerHTML = '<option value="">اختار حضانتك</option>' + nurseries.map(function (n) {
+      return '<option value="' + esc(n.slug) + '">' + esc(n.name) + (n.city ? ' — ' + esc(n.city) : '') + '</option>';
+    }).join('');
+  }).catch(function () {
+    $('sNur').innerHTML = '<option value="">مش قادر أجيب قائمة الحضانات</option>';
+  });
+
+  function goByRole(who) {
+    if (who && who.platform) { location.href = 'platform.html'; return true; }
+    if (who && (who.staff || who.can_review)) { location.href = 'nursery.html'; return true; }
+    if (who && (who.nursery_slug || who.children > 0 || who.pending > 0)) { location.href = 'parent.html'; return true; }
+    return false;
+  }
+
+  /* ---------------- دخول ---------------- */
+  login.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('lMsg').textContent = '';
+    var email = $('lEmail').value.trim(), pass = $('lPass').value;
+    if (!email || !pass) { $('lMsg').textContent = 'اكتب الإيميل والباسورد.'; return; }
+    $('lGo').disabled = true;
+    $('lGo').textContent = 'بندخل…';
+    try {
+      await HM.signIn(email, pass, 'capLogin');
+      var who = null;
+      try { who = await HM.rpc('whoami', {}); } catch (err) {}
+      if (!goByRole(who)) location.href = 'parent.html';
+    } catch (err) {
+      $('lMsg').textContent = /invalid|credentials|grant/i.test(err.message || '')
+        ? 'الإيميل أو الباسورد مش صح.' : (err.message || 'حصلت مشكلة، جرّب تاني.');
+      HM.captchaReset('capLogin');
+      $('lGo').disabled = false;
+      $('lGo').textContent = 'دخول';
+    }
+  });
+
+  /* ---------------- خطوة اختيار الحضانة بعد إنشاء الحساب ---------------- */
+  function chooseStep(matches, chosenSlug, phone) {
+    var chosen = nurseries.filter(function (n) { return n.slug === chosenSlug; })[0];
+    var list = [];
+    matches.forEach(function (m) {
+      if (!list.some(function (x) { return x.slug === m.nursery_slug; })) {
+        list.push({ slug: m.nursery_slug, name: m.nursery_name, city: m.city, hit: true });
+      }
+    });
+    if (chosen && !list.some(function (x) { return x.slug === chosen.slug; })) {
+      list.push({ slug: chosen.slug, name: chosen.name, city: chosen.city, hit: false });
+    }
+    var first = list.filter(function (x) { return x.hit; })[0] || list[0];
+
+    signup.hidden = true;
+    out.hidden = false;
+    out.innerHTML = '<div class="hm-note"><h2>رقمك مطابق لبيانات حضانة مسجلة</h2>' +
+      '<p style="margin:0" class="muted">اختار حضانتك عشان نكمّل. الطفل مش هيظهرلك غير بعد ما الحضانة توافق على الربط.</p></div>' +
+      '<div class="hm-pick" id="pick">' +
+      list.map(function (x) {
+        return '<label class="' + (x.hit ? 'hit' : '') + '"><input type="radio" name="pk" value="' + esc(x.slug) + '"' +
+          (x.slug === first.slug ? ' checked' : '') + '><span><b>' + esc(x.name) + '</b>' +
+          (x.city ? esc(x.city) : '') + (x.hit ? ' · الرقم مسجل عندها' : '') + '</span></label>';
+      }).join('') +
+      '</div>' +
+      '<div class="hm-err" id="cMsg" role="alert" aria-live="assertive"></div>' +
+      '<button class="btn btn-primary btn-block" id="cGo">كمّل</button>';
+
+    $('cGo').addEventListener('click', async function () {
+      var sel = document.querySelector('input[name=pk]:checked');
+      if (!sel) { $('cMsg').textContent = 'اختار حضانتك.'; return; }
+      $('cGo').disabled = true;
+      try {
+        await finish(sel.value, phone);
+      } catch (err) {
+        $('cMsg').textContent = err.message || 'حصلت مشكلة.';
+        $('cGo').disabled = false;
+      }
+    });
+  }
+
+  async function finish(slug, phone) {
+    var res = await HM.rpc('parent_choose_nursery', { p_slug: slug, p_phone: phone || '' });
+    var n = (res && res.nursery) || {};
+    out.innerHTML = '<div class="hm-ok"><h2>تم إنشاء حسابك ✓</h2>' +
+      '<p style="margin:0 0 6px">انت دلوقتي مع <b>' + esc(n.name || '') + '</b>' +
+      (n.city ? ' — ' + esc(n.city) : '') + '.</p>' +
+      (res && res.pending
+        ? '<p class="muted" style="margin:0">وفيه طلب ربط طفل مستني موافقة الحضانة. أول ما توافق هيظهر هنا.</p>'
+        : '<p class="muted" style="margin:0">حسابك فاضي من غير أطفال. لما الحضانة تربطلك طفلك، هيظهر في صفحتك على طول.</p>') +
+      '<p style="margin-top:12px"><a class="btn btn-primary" href="parent.html">صفحتي</a></p></div>';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- حساب جديد ---------------- */
+  signup.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('sMsg').textContent = '';
+    out.hidden = true;
+    var name = $('sName').value.trim();
+    var phone = $('sPhone').value.trim();
+    var slug = $('sNur').value;
+    var email = $('sEmail').value.trim();
+    var pass = $('sPass').value;
+
+    if (!/^01[0125][0-9]{8}$/.test(phone)) { $('sMsg').textContent = 'رقم الموبايل مش صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015).'; return; }
+    if (!slug) { $('sMsg').textContent = 'اختار حضانتك من القائمة.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('sMsg').textContent = 'الإيميل مش صحيح.'; return; }
+    if (pass.length < 6) { $('sMsg').textContent = 'الباسورد لازم 6 حروف على الأقل.'; return; }
+
+    $('sGo').disabled = true;
+    $('sGo').textContent = 'بنعمل الحساب…';
+    try {
+      await HM.signUp(email, pass, 'capSignup');
+      if (!HM.session()) {
+        throw new Error('الحساب اتعمل بس محتاج تأكيد الإيميل. افتح الإيميل وأكد الحساب وبعدها سجل دخول.');
+      }
+      /* مطابقة الرقم — حل مساعد بس */
+      var matches = [];
+      try { matches = await HM.rpc('parent_phone_matches', { p_phone: phone }); } catch (e) { matches = []; }
+      var chosenHit = (matches || []).some(function (m) { return m.nursery_slug === slug; });
+
+      if (matches && matches.length && !chosenHit) {
+        chooseStep(matches, slug, phone);
+        return;
+      }
+      await finish(slug, phone);
+    } catch (err) {
+      var m = err.message || 'حصلت مشكلة، جرّب تاني.';
+      if (err.status === 400 || err.status === 422) {
+        m = 'الإيميل ده معمول بيه حساب قبل كده. سجّل دخول بدل ما تعمل حساب جديد.';
+      }
+      $('sMsg').textContent = m;
+      HM.captchaReset('capSignup');
+      $('sGo').disabled = false;
+      $('sGo').textContent = 'إنشاء حساب';
+    }
+  });
+
+  /* لو داخل بالفعل */
+  if (HM.session()) {
+    HM.rpc('whoami', {}).then(function (who) {
+      if (!goByRole(who)) location.href = 'parent.html';
+    }).catch(function () { HM.signOut(); });
+  }
+})();
+</script>
 </body>
 </html>
