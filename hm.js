@@ -138,8 +138,52 @@ window.HM = (function () {
     return req(path, { token: await token() });
   }
 
+  /* ---------- استعادة الباسورد ---------- */
+  function recoveryFromUrl() {
+    var h = {}, q = {};
+    function parse(str, out) {
+      (str || '').replace(/^[#?]/, '').split('&').forEach(function (kv) {
+        if (!kv) return;
+        var i = kv.indexOf('=');
+        if (i < 0) return;
+        try {
+          out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+        } catch (e) {}
+      });
+    }
+    parse(location.hash, h);
+    parse(location.search, q);
+    return {
+      access_token: h.access_token || q.access_token || '',
+      refresh_token: h.refresh_token || '',
+      type: h.type || q.type || '',
+      code: q.code || '',
+      error: q.error_description || h.error_description || q.error || h.error || ''
+    };
+  }
+
+  async function recoverPassword(email, captchaElId, redirectTo) {
+    var e = String(email || '').trim().toLowerCase();
+    if (!e) throw new Error('اكتب إيميل الحساب.');
+    var tok = captchaElId ? captchaNeeded(captchaElId) : '';
+    var body = { email: e };
+    if (tok) body.gotrue_meta_security = { captcha_token: tok };
+    var path = '/auth/v1/recover';
+    if (redirectTo) path += '?redirect_to=' + encodeURIComponent(redirectTo);
+    await req(path, { method: 'POST', json: body });
+    return true;
+  }
+
+  async function setPassword(accessToken, newPassword) {
+    if (!accessToken) throw new Error('الرابط مش فيه توكن صالح.');
+    var p = String(newPassword || '');
+    if (p.length < 6) throw new Error('الباسورد لازم 6 حروف أو أرقام على الأقل.');
+    return req('/auth/v1/user', { method: 'PUT', json: { password: p }, token: accessToken });
+  }
+
   function signOut() { setSession(null); }
 
   return { req, get, signUp, signIn, token, rpc, session, signOut,
+           recoverPassword, setPassword, recoveryFromUrl,
            captchaOn, captchaMount, captchaToken, captchaReset, captchaNeeded };
 })();
