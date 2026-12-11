@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الحضانة — حضانات مصر</title>
+<meta name="theme-color" content="#c62f89">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hm-top { padding: 26px 0 10px; }
+  .hm-top h1 { font-size: 1.45rem; margin: 0 0 6px; }
+  .muted { color: #6b7280; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-cap { margin: 12px 0 4px; min-height: 65px; }
+  .hm-stats { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); margin: 16px 0; }
+  .hm-stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; }
+  .hm-stat b { display: block; font-size: 1.5rem; color: #c62f89; }
+  .hm-stat span { font-size: .85rem; color: #6b7280; }
+  @media (max-width: 720px) { .hm-stats { grid-template-columns: 1fr 1fr; } }
+  .hm-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+  .hm-table th, .hm-table td { padding: 9px 11px; text-align: start; border-bottom: 1px solid #f1f2f4; font-size: .88rem; }
+  .hm-table th { background: #fafbfc; font-size: .78rem; color: #6b7280; font-weight: 700; }
+  .hm-table tr:last-child td { border-bottom: 0; }
+  .hm-scroll { overflow-x: auto; margin-bottom: 26px; }
+  .hm-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: #eef2ff; color: #3730a3; }
+  .hm-who { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+  .hm-who b { color: #273a5e; }
+  .hm-out { background: none; border: 0; color: #b3261e; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  h2.hm-h { font-size: 1.05rem; margin: 22px 0 10px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="hm-top">
+    <h1>لوحة الحضانة</h1>
+    <p class="muted">ادخل بحساب حضانتك — هتشوف بيانات حضانتك بس، مفيش حضانة تانية بتظهر هنا.</p>
+  </div>
+
+  <form id="login" class="card" style="max-width:420px;margin:18px 0 40px" novalidate>
+    <div class="field">
+      <label for="email">الإيميل</label>
+      <input type="email" id="email" dir="ltr" style="text-align:start" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="pass">الباسورد</label>
+      <input type="password" id="pass" dir="ltr" style="text-align:start" autocomplete="current-password">
+    </div>
+    <div class="hm-cap" id="cap"></div>
+    <div class="hm-err" id="msg" role="alert" aria-live="assertive"></div>
+    <button class="btn btn-primary btn-block" type="submit" id="go">دخول</button>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="hm-who">
+      داخل بحساب: <b id="whoEmail">—</b> · حضانة: <b id="whoNursery">—</b>
+      <span class="hm-tag" id="whoSlug"></span>
+      <div class="muted" style="font-size:.82rem;margin-top:6px">
+        الأرقام والجداول اللي تحت دي للحضانة دي بس. أي حضانة تانية ليها حسابها وبياناتها لوحدها.
+      </div>
+      <p style="margin:8px 0 0"><button class="hm-out" id="out">خروج</button></p>
+    </div>
+
+    <div class="hm-stats">
+      <div class="hm-stat"><b id="sKids">0</b><span>طفل مسجل</span></div>
+      <div class="hm-stat"><b id="sPaid">0</b><span>مدفوعات مقبولة</span></div>
+      <div class="hm-stat"><b id="sPend">0</b><span>مدفوعات مستنية مراجعة</span></div>
+      <div class="hm-stat"><b id="sAtt">0</b><span>حضور مسجل</span></div>
+    </div>
+
+    <h2 class="hm-h">الأطفال</h2>
+    <div class="hm-scroll">
+      <table class="hm-table">
+        <thead><tr><th>الاسم</th><th>المجموعة</th><th>ولي الأمر</th><th>الموبايل</th><th>الشهري</th><th>حالة الدفع</th></tr></thead>
+        <tbody id="rowsKids"></tbody>
+      </table>
+    </div>
+
+    <h2 class="hm-h">المدفوعات (آخر 10)</h2>
+    <div class="hm-scroll">
+      <table class="hm-table">
+        <thead><tr><th>الطفل</th><th>الشهر</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+        <tbody id="rowsPays"></tbody>
+      </table>
+    </div>
+
+    <h2 class="hm-h">الحضور (آخر 10 أيام مسجلة)</h2>
+    <div class="hm-scroll">
+      <table class="hm-table">
+        <thead><tr><th>اليوم</th><th>حاضر</th><th>غايب</th></tr></thead>
+        <tbody id="rowsAtt"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="note" style="font-size:.85rem;margin-bottom:40px"></p>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script>
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const kids = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function money(n) { return (n == null ? '—' : Number(n).toLocaleString('ar-EG') + ' ج'); }
+
+  async function load() {
+    $('msg').textContent = '';
+    $('note').textContent = '';
+    try {
+      let slug = '';
+      try { slug = await HM.rpc('current_nursery_slug', {}); } catch (e) {}
+      let settings = null;
+      if (slug) {
+        const rows = await HM.get('/rest/v1/nursery_settings?select=name,slug&slug=eq.' + encodeURIComponent(slug) + '&limit=1');
+        settings = rows && rows[0];
+      }
+      const children = await HM.get('/rest/v1/nursery_children?select=id,child_name,age_group,parent_name,phone,monthly_total,payment&order=child_name');
+      const pays = await HM.get('/rest/v1/nursery_payments?select=child_id,period,amount,status,uploaded_at&order=uploaded_at.desc&limit=10');
+      const att = await HM.get('/rest/v1/nursery_attendance?select=day,status&order=day.desc&limit=200');
+
+      const sess = HM.session() || {};
+      $('whoEmail').textContent = sess.email || '—';
+      $('whoNursery').textContent = (settings && settings.name) || (slug || '—');
+      $('whoSlug').textContent = (settings && settings.slug) || slug || '';
+
+      (children || []).forEach(function (c) { kids[c.id] = c.child_name; });
+
+      $('sKids').textContent = (children || []).length;
+      $('sPaid').textContent = (pays || []).filter(function (p) { return p.status === 'paid'; }).length;
+      $('sPend').textContent = (pays || []).filter(function (p) { return p.status !== 'paid'; }).length;
+      $('sAtt').textContent = (att || []).length;
+
+      $('rowsKids').innerHTML = (children || []).map(function (c) {
+        return '<tr><td><b>' + esc(c.child_name) + '</b></td><td>' + esc(c.age_group || '—') + '</td>' +
+          '<td>' + esc(c.parent_name || '—') + '</td><td dir="ltr" style="text-align:start">' + esc(c.phone || '—') + '</td>' +
+          '<td>' + money(c.monthly_total) + '</td><td>' + esc(c.payment || '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="muted">مفيش أطفال مسجلين.</td></tr>';
+
+      $('rowsPays').innerHTML = (pays || []).map(function (p) {
+        return '<tr><td>' + esc(kids[p.child_id] || '—') + '</td><td>' + esc(p.period || '—') + '</td>' +
+          '<td>' + money(p.amount) + '</td><td>' + esc(p.status || '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="muted">مفيش مدفوعات.</td></tr>';
+
+      const byDay = {};
+      (att || []).forEach(function (a) {
+        const d = a.day;
+        byDay[d] = byDay[d] || { in: 0, out: 0 };
+        if (a.status === 'present') byDay[d].in++; else byDay[d].out++;
+      });
+      const days = Object.keys(byDay).sort().reverse().slice(0, 10);
+      $('rowsAtt').innerHTML = days.map(function (d) {
+        return '<tr><td>' + esc(d) + '</td><td>' + byDay[d].in + '</td><td>' + byDay[d].out + '</td></tr>';
+      }).join('') || '<tr><td colspan="3" class="muted">مفيش حضور مسجل.</td></tr>';
+
+      $('login').hidden = true;
+      $('panel').hidden = false;
+    } catch (err) {
+      $('msg').textContent = /JWT|token|لازم تسجل/i.test(err.message || '')
+        ? 'الجلسة انتهت. سجل دخول تاني.' : (err.message || 'مش قادر أجيب البيانات.');
+      if (!HM.session()) { $('login').hidden = false; $('panel').hidden = true; }
+    }
+  }
+
+  HM.captchaMount('cap').catch(function () {});
+
+  $('login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('go').disabled = true;
+    try {
+      await HM.signIn($('email').value.trim(), $('pass').value, 'cap');
+      await load();
+    } catch (err) {
+      $('msg').textContent = /invalid|credentials|grant/i.test(err.message || '') ? 'الإيميل أو الباسورد مش صح.' : (err.message || 'حصلت مشكلة.');
+      HM.captchaReset('cap');
+    } finally {
+      $('go').disabled = false;
+    }
+  });
+
+  $('out').addEventListener('click', function () {
+    HM.signOut();
+    $('panel').hidden = true;
+    $('login').hidden = false;
+    $('msg').textContent = '';
+  });
+
+  if (HM.session()) load();
+})();
+</script>
+</body>
+</html>
