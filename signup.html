@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجّل حضانتك — حضانات مصر</title>
+<meta name="theme-color" content="#c62f89">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hm-top { padding: 26px 0 10px; }
+  .hm-top h1 { font-size: 1.45rem; margin: 0 0 6px; }
+  .hm-top p { margin: 0; }
+  .hm-card { margin: 18px 0 40px; }
+  .hm-row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 640px) { .hm-row { grid-template-columns: 1fr; } }
+  .hm-ok { border: 1px solid #b7e4c7; background: #f2fbf5; border-radius: 14px; padding: 16px; }
+  .hm-ok h2 { margin: 0 0 8px; font-size: 1.1rem; color: #17643a; }
+  .hm-code { font-family: monospace; direction: ltr; background: #fff; border: 1px solid #d8e6dc; border-radius: 8px; padding: 2px 8px; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-cap { margin: 14px 0 4px; min-height: 65px; }
+  .muted { color: #6b7280; }
+</style>
+</head>
+<body>
+<main class="wrap wrap-narrow">
+  <div class="hm-top">
+    <h1>سجّل حضانتك على حضانات مصر</h1>
+    <p class="muted">دقيقتين وتكون جاهز: حساب ليك، وصفحة حضانتك، ونظام الأطفال والحضور والمدفوعات.</p>
+  </div>
+
+  <form id="f" class="card hm-card" novalidate>
+    <div class="field">
+      <label for="name">اسم الحضانة <span class="req">*</span></label>
+      <input type="text" id="name" placeholder="مثال: حضانة النور" autocomplete="organization">
+      <div class="error-msg" role="alert"></div>
+    </div>
+
+    <div class="hm-row">
+      <div class="field">
+        <label for="slug">الرابط المختصر <span class="req">*</span></label>
+        <input type="text" id="slug" dir="ltr" style="text-align:start" placeholder="al-noor" autocomplete="off">
+        <div class="muted" style="font-size:.8rem">حروف إنجليزي صغيرة وأرقام وشرطات. هيبقى رابط حضانتك.</div>
+        <div class="error-msg" role="alert"></div>
+      </div>
+      <div class="field">
+        <label for="city">المدينة</label>
+        <input type="text" id="city" placeholder="مثال: كفر الدوار">
+        <div class="error-msg" role="alert"></div>
+      </div>
+    </div>
+
+    <div class="hm-row">
+      <div class="field">
+        <label for="owner">اسم صاحب الحضانة</label>
+        <input type="text" id="owner" autocomplete="name">
+        <div class="error-msg" role="alert"></div>
+      </div>
+      <div class="field">
+        <label for="phone">رقم الموبايل <span class="req">*</span></label>
+        <input type="tel" id="phone" dir="ltr" style="text-align:start" placeholder="01xxxxxxxxx" autocomplete="tel">
+        <div class="error-msg" role="alert"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="email">الإيميل (هو حساب الدخول) <span class="req">*</span></label>
+      <input type="email" id="email" dir="ltr" style="text-align:start" placeholder="name@example.com" autocomplete="username">
+      <div class="error-msg" role="alert"></div>
+    </div>
+
+    <div class="field">
+      <label for="pass">الباسورد <span class="req">*</span></label>
+      <input type="password" id="pass" dir="ltr" style="text-align:start" autocomplete="new-password">
+      <div class="muted" style="font-size:.8rem">6 حروف أو أرقام على الأقل.</div>
+      <div class="error-msg" role="alert"></div>
+    </div>
+
+    <div class="hm-cap" id="cap"></div>
+    <div class="hm-err" id="msg" role="alert" aria-live="assertive"></div>
+    <button class="btn btn-primary btn-block" type="submit" id="go">إنشاء الحضانة</button>
+  </form>
+
+  <div class="hm-ok" id="done" hidden>
+    <h2>تم إنشاء حضانتك ✓</h2>
+    <p>رابط حضانتك: <span class="hm-code" id="doneSlug"></span></p>
+    <p class="muted">تقدر تدخل دلوقتي بنفس الإيميل والباسورد اللي كتبتهم.</p>
+    <p><a class="btn btn-primary" href="nursery.html">دخول لوحة الحضانة</a></p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script>
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const f = $('f'), msg = $('msg'), go = $('go');
+
+  HM.captchaMount('cap').catch(function () { /* لو الشبكة منعته، هيظهر خطأ وقت الإرسال */ });
+
+  /* اقتراح رابط مختصر من اسم الحضانة لو الاسم إنجليزي */
+  $('name').addEventListener('input', function () {
+    if ($('slug').dataset.touched === '1') return;
+    const s = this.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 31);
+    $('slug').value = s;
+  });
+  $('slug').addEventListener('input', function () { this.dataset.touched = '1'; });
+
+  function show(text) { msg.textContent = text || ''; }
+
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    show('');
+    const name = $('name').value.trim();
+    const slug = $('slug').value.trim().toLowerCase();
+    const phone = $('phone').value.trim();
+    const email = $('email').value.trim();
+    const pass = $('pass').value;
+
+    if (!name) return show('اكتب اسم الحضانة.');
+    if (!/^[a-z0-9][a-z0-9-]{2,30}$/.test(slug)) return show('الرابط المختصر: حروف إنجليزي صغيرة وأرقام وشرطات، من 3 لـ 31 حرف.');
+    if (!/^01[0125][0-9]{8}$/.test(phone)) return show('رقم الموبايل مش صحيح (11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015).');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return show('الإيميل مش صحيح.');
+    if (pass.length < 6) return show('الباسورد لازم 6 حروف على الأقل.');
+
+    go.disabled = true;
+    go.textContent = 'بنجهز الحضانة…';
+    try {
+      let haveSession = true;
+      try {
+        await HM.signUp(email, pass, 'cap');
+      } catch (err) {
+        /* الحساب موجود بالفعل؟ نجرب ندخل بيه */
+        if (err.status === 400 || err.status === 422) {
+          HM.captchaReset('cap');
+          throw new Error('الإيميل ده معمول بيه حساب قبل كده. سجّل دخول من صفحة الدخول بدل ما تعمل حساب جديد.');
+        } else { throw err; }
+      }
+      if (!HM.session()) haveSession = false;
+      if (!haveSession) throw new Error('الحساب اتعمل بس محتاج تأكيد الإيميل. افتح الإيميل وأكد الحساب وبعدها سجل دخول.');
+
+      const out = await HM.rpc('nursery_signup', {
+        p: { name: name, slug: slug, phone: phone, owner_name: $('owner').value.trim(), city: $('city').value.trim() }
+      });
+      $('doneSlug').textContent = (out && out.slug) || slug;
+      f.hidden = true;
+      $('done').hidden = false;
+      window.scrollTo(0, 0);
+    } catch (err) {
+      show(err.message || 'حصلت مشكلة، جرّب تاني.');
+      HM.captchaReset('cap');
+    } finally {
+      go.disabled = false;
+      go.textContent = 'إنشاء الحضانة';
+    }
+  });
+})();
+</script>
+</body>
+</html>
