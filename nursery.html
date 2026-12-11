@@ -131,8 +131,8 @@
       (children || []).forEach(function (c) { kids[c.id] = c.child_name; });
 
       $('sKids').textContent = (children || []).length;
-      $('sPaid').textContent = (pays || []).filter(function (p) { return p.status === 'paid'; }).length;
-      $('sPend').textContent = (pays || []).filter(function (p) { return p.status !== 'paid'; }).length;
+      $('sPaid').textContent = (pays || []).filter(function (p) { return p.status === 'confirmed'; }).length;
+      $('sPend').textContent = (pays || []).filter(function (p) { return p.status === 'pending'; }).length;
       $('sAtt').textContent = (att || []).length;
 
       $('rowsKids').innerHTML = (children || []).map(function (c) {
