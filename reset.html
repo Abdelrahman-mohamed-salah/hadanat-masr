@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>باسورد جديد — حضانات مصر</title>
+<meta name="theme-color" content="#c62f89">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hm-top { padding: 26px 0 8px; text-align: center; }
+  .hm-top h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .muted { color: #6b7280; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-ok { border: 1px solid #b7e4c7; background: #f2fbf5; border-radius: 14px; padding: 16px; }
+  .hm-ok h2 { margin: 0 0 8px; font-size: 1.05rem; color: #17643a; }
+  .hm-bad { border: 1px solid #f3c7c2; background: #fdf3f2; border-radius: 14px; padding: 16px; }
+  .hm-bad h2 { margin: 0 0 8px; font-size: 1.05rem; color: #b3261e; }
+  .hm-card { margin: 18px 0 40px; max-width: 440px; }
+</style>
+</head>
+<body>
+<main class="wrap wrap-narrow">
+  <div class="hm-top">
+    <h1>باسورد جديد</h1>
+    <p class="muted">حضانات مصر</p>
+  </div>
+
+  <div class="card hm-card">
+    <form id="fReset" hidden novalidate>
+      <div class="field">
+        <label for="p1">الباسورد الجديد</label>
+        <input type="password" id="p1" dir="ltr" style="text-align:start" autocomplete="new-password">
+        <div class="muted" style="font-size:.8rem">6 حروف أو أرقام على الأقل.</div>
+      </div>
+      <div class="field">
+        <label for="p2">تأكيد الباسورد</label>
+        <input type="password" id="p2" dir="ltr" style="text-align:start" autocomplete="new-password">
+      </div>
+      <div class="hm-err" id="msg" role="alert" aria-live="assertive"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="go">احفظ الباسورد</button>
+    </form>
+
+    <div id="done" hidden>
+      <div class="hm-ok">
+        <h2>تم تغيير الباسورد ✓</h2>
+        <p style="margin:0 0 10px" class="muted">تقدر تدخل بيه دلوقتي.</p>
+        <a class="btn btn-primary" href="index.html">دخول</a>
+      </div>
+    </div>
+
+    <div id="bad" hidden>
+      <div class="hm-bad">
+        <h2>الرابط مش صالح</h2>
+        <p style="margin:0 0 10px" class="muted" id="badMsg">الرابط ده انتهت صلاحيته أو اتستخدم قبل كده.</p>
+        <a class="btn btn-primary" href="index.html">اطلب رابط جديد</a>
+      </div>
+    </div>
+
+    <p class="muted" id="wait" style="margin:0">بنجهّز الصفحة…</p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var link = HM.recoveryFromUrl();
+  var accessToken = link.access_token || '';
+
+  /* نشيل التوكن من شريط العنوان بعد ما نقراه */
+  function scrub() {
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])(code|error|error_description)=[^&]*/g, '$1').replace(/[?&]$/, '')); } catch (e) {}
+  }
+
+  function bad(text) {
+    $('wait').hidden = true;
+    $('fReset').hidden = true;
+    $('done').hidden = true;
+    $('bad').hidden = false;
+    if (text) $('badMsg').textContent = text;
+  }
+
+  if (link.error) {
+    bad(/expired|invalid/i.test(link.error) ? 'الرابط ده انتهت صلاحيته أو اتستخدم قبل كده. اطلب رابط جديد من صفحة الدخول.' : link.error);
+    scrub();
+    return;
+  }
+
+  if (!accessToken) {
+    bad('الرابط مش فيه توكن. افتح الرابط اللي وصلك في الإيميل زي ما هو، أو اطلب رابط جديد.');
+    return;
+  }
+
+  scrub();
+  $('wait').hidden = true;
+  $('fReset').hidden = false;
+  $('p1').focus();
+
+  $('fReset').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('msg').textContent = '';
+    var p1 = $('p1').value, p2 = $('p2').value;
+    if (p1.length < 6) { $('msg').textContent = 'الباسورد لازم 6 حروف أو أرقام على الأقل.'; return; }
+    if (p1 !== p2) { $('msg').textContent = 'الباسوردين مش زي بعض.'; return; }
+    $('go').disabled = true;
+    $('go').textContent = 'بنحفظ…';
+    try {
+      await HM.setPassword(accessToken, p1);
+      $('fReset').hidden = true;
+      $('done').hidden = false;
+      try { HM.signOut(); } catch (err) {}
+    } catch (err) {
+      var m = err.message || 'مش قادر أحفظ الباسورد.';
+      if (/expired|invalid|token/i.test(m)) m = 'الرابط ده انتهت صلاحيته. اطلب رابط جديد من صفحة الدخول.';
+      $('msg').textContent = m;
+      $('go').disabled = false;
+      $('go').textContent = 'احفظ الباسورد';
+    }
+  });
+})();
+</script>
+</body>
+</html>
