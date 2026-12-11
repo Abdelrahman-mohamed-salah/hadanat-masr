@@ -59,6 +59,9 @@
       <div class="hm-cap" id="capLogin"></div>
       <div class="hm-err" id="lMsg" role="alert" aria-live="assertive"></div>
       <button class="btn btn-primary btn-block" type="submit" id="lGo">دخول</button>
+      <p class="muted" style="margin:10px 0 0;font-size:.88rem;text-align:center">
+        نسيت الباسورد؟ <a href="#" id="toForgot">ابعتلي رابط استعادة</a>
+      </p>
     </form>
 
     <!-- ================= حساب جديد ================= -->
@@ -93,6 +96,20 @@
       <button class="btn btn-primary btn-block" type="submit" id="sGo">إنشاء حساب</button>
     </form>
 
+    <!-- ================= نسيت الباسورد ================= -->
+    <form id="fForgot" hidden novalidate>
+      <div class="field">
+        <label for="gEmail">إيميل الحساب</label>
+        <input type="email" id="gEmail" dir="ltr" style="text-align:start" autocomplete="username">
+      </div>
+      <div class="hm-cap" id="capForgot"></div>
+      <div class="hm-err" id="gMsg" role="alert" aria-live="assertive"></div>
+      <button class="btn btn-primary btn-block" type="submit" id="gGo">ابعت رابط الاستعادة</button>
+      <p class="muted" style="margin:10px 0 0;font-size:.85rem;text-align:center">
+        <a href="#" id="backToLogin">رجوع للدخول</a>
+      </p>
+    </form>
+
     <div id="out" hidden></div>
   </div>
 
@@ -109,8 +126,8 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var login = $('fLogin'), signup = $('fSignup'), out = $('out');
-  var cap = { login: false, signup: false };
+  var login = $('fLogin'), signup = $('fSignup'), forgot = $('fForgot'), out = $('out');
+  var cap = { login: false, signup: false, forgot: false };
   var nurseries = [];
 
   function esc(s) {
@@ -121,12 +138,14 @@
 
   function showTab(which) {
     var isLogin = which === 'login';
+    var isSignup = which === 'signup';
     $('tabLogin').classList.toggle('on', isLogin);
-    $('tabSignup').classList.toggle('on', !isLogin);
+    $('tabSignup').classList.toggle('on', isSignup);
     login.hidden = !isLogin;
-    signup.hidden = isLogin;
+    signup.hidden = !isSignup;
+    forgot.hidden = which !== 'forgot';
     out.hidden = true;
-    var id = isLogin ? 'capLogin' : 'capSignup';
+    var id = isLogin ? 'capLogin' : (isSignup ? 'capSignup' : 'capForgot');
     if (!cap[which]) {
       HM.captchaMount(id).then(function () { cap[which] = true; }).catch(function () {});
     }
@@ -134,6 +153,36 @@
   $('tabLogin').addEventListener('click', function () { showTab('login'); });
   $('tabSignup').addEventListener('click', function () { showTab('signup'); });
   showTab('login');
+
+  /* ---------------- نسيت الباسورد ---------------- */
+  $('toForgot').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!$('gEmail').value) $('gEmail').value = $('lEmail').value.trim();
+    showTab('forgot');
+  });
+  $('backToLogin').addEventListener('click', function (e) { e.preventDefault(); showTab('login'); });
+
+  forgot.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('gMsg').textContent = '';
+    var em = $('gEmail').value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('gMsg').textContent = 'اكتب إيميل صحيح.'; return; }
+    $('gGo').disabled = true;
+    try {
+      await HM.recoverPassword(em, 'capForgot', new URL('reset.html', location.href).href);
+      showTab('login');
+      out.hidden = false;
+      out.innerHTML = '<div class="hm-ok"><h2>شوف إيميلك</h2>' +
+        '<p style="margin:0" class="muted">لو الإيميل ده مسجل عندنا، هيوصلك رابط تعمل بيه باسورد جديد. ' +
+        'افتح الرابط من نفس الجهاز، واتفقّد الـ Spam لو مش لاقيه.</p></div>';
+      HM.captchaReset('capForgot');
+    } catch (err) {
+      $('gMsg').textContent = err.message || 'مش قادر أبعت الرابط دلوقتي. جرّب تاني.';
+      HM.captchaReset('capForgot');
+    } finally {
+      $('gGo').disabled = false;
+    }
+  });
 
   /* قائمة الحضانات المسجلة */
   HM.req('/rest/v1/rpc/nurseries_public', { method: 'POST', json: {} }).then(function (rows) {
