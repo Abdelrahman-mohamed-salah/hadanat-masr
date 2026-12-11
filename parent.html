@@ -192,7 +192,7 @@
   });
 
   /* اختيار الحضانة لو الحساب لسه مش مربوط */
-  HM.rpc('nurseries_public', {}).then(function (rows) {
+  HM.req('/rest/v1/rpc/nurseries_public', { method: 'POST', json: {} }).then(function (rows) {
     $('pickSel').innerHTML = '<option value="">اختار حضانتك</option>' + (rows || []).map(function (n) {
       return '<option value="' + esc(n.slug) + '">' + esc(n.name) + (n.city ? ' — ' + esc(n.city) : '') + '</option>';
     }).join('');
