@@ -26,6 +26,10 @@
   .hm-tag.off { background: #fdecea; color: #b3261e; }
   .hm-tag.base { background: #eef2ff; color: #3730a3; }
   .hm-del { color: #b3261e; background: none; border: 0; cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
+  .hm-acts { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+  .hm-btn { display: inline-block; padding: 4px 10px; border-radius: 8px; border: 1px solid #d8dde6; background: #fff; color: #273a5e; font: inherit; font-size: .82rem; cursor: pointer; text-decoration: none; }
+  .hm-btn-go { border-color: #c62f89; color: #c62f89; }
+  .hm-btn:hover { background: #fafbfc; }
   .hm-scroll { overflow-x: auto; }
 </style>
 </head>
@@ -107,7 +111,11 @@
         '<td><span class="hm-tag ' + (r.status === 'active' ? 'on' : 'off') + '">' + esc(r.status) + '</span>' +
           (base ? ' <span class="hm-tag base">الأساسية</span>' : '') + '</td>' +
         '<td>' + esc(when(r.created_at)) + '</td>' +
-        '<td>' + (base ? '' : '<button class="hm-del" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '">حذف</button>') + '</td>' +
+        '<td><div class="hm-acts">' +
+          '<a class="hm-btn" href="platform-edit.html?id=' + encodeURIComponent(r.id) + '">تعديل</a>' +
+          '<button class="hm-btn hm-btn-go" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '">افتح لوحة الحضانة</button>' +
+          (base ? '' : '<button class="hm-del" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '">حذف</button>') +
+        '</div></td>' +
         '</tr>';
     }).join('');
     $('note').textContent = data.length ? '' : 'مفيش حضانات لسه.';
@@ -143,6 +151,19 @@
   });
 
   $('rows').addEventListener('click', async function (e) {
+    const open = e.target.closest('.hm-btn-go');
+    if (open) {
+      open.disabled = true;
+      $('note').textContent = 'بفتح لوحة «' + open.dataset.name + '»…';
+      try {
+        await HM.rpc('platform_open_nursery', { p_id: open.dataset.id });
+        location.href = 'nursery.html';
+      } catch (err) {
+        $('note').textContent = err.message || 'مش قادر أفتح لوحة الحضانة.';
+        open.disabled = false;
+      }
+      return;
+    }
     const b = e.target.closest('.hm-del');
     if (!b) return;
     const name = b.dataset.name;
