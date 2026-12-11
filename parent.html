@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحتي — حضانات مصر</title>
+<meta name="theme-color" content="#c62f89">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hm-top { padding: 26px 0 10px; }
+  .hm-top h1 { font-size: 1.45rem; margin: 0 0 6px; }
+  .muted { color: #6b7280; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-who { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+  .hm-who b { color: #273a5e; }
+  .hm-out { background: none; border: 0; color: #b3261e; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .hm-nur { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .hm-nur h3 { margin: 0 0 4px; font-size: 1.1rem; color: #c62f89; }
+  .hm-kid { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .hm-kid h3 { margin: 0 0 4px; font-size: 1.05rem; color: #273a5e; }
+  .hm-kid dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 10px 0 0; font-size: .9rem; }
+  .hm-kid dt { color: #6b7280; }
+  .hm-kid dd { margin: 0; }
+  .hm-req { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: .9rem; }
+  .hm-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+  .hm-tag.pend { background: #fff4e5; color: #8a5a00; }
+  .hm-tag.ok { background: #e7f7ec; color: #17643a; }
+  .hm-tag.no { background: #fdecec; color: #b3261e; }
+  h2.hm-h { font-size: 1.05rem; margin: 22px 0 10px; }
+  .hm-empty { background: #fff; border: 1px dashed #c62f89; border-radius: 16px; padding: 18px; }
+  .hm-row { display: grid; gap: 10px; grid-template-columns: 1fr auto; align-items: end; }
+  @media (max-width: 560px) { .hm-row { grid-template-columns: 1fr; } }
+  select { font: inherit; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; width: 100%; }
+</style>
+</head>
+<body>
+<main class="wrap wrap-narrow">
+  <div class="hm-top">
+    <h1>صفحتي</h1>
+    <p class="muted">حضانتك وأطفالك في مكان واحد.</p>
+  </div>
+
+  <section id="panel" hidden>
+    <div class="hm-who">
+      داخل بحساب: <b id="whoEmail">—</b>
+      <div class="muted" style="font-size:.82rem;margin-top:6px" id="whoPhone"></div>
+      <p style="margin:8px 0 0"><button class="hm-out" id="out">خروج</button></p>
+    </div>
+
+    <div id="nurWrap" hidden>
+      <h2 class="hm-h">حضانتك</h2>
+      <div id="nur"></div>
+    </div>
+
+    <div id="pickWrap" hidden>
+      <h2 class="hm-h">اختار حضانتك</h2>
+      <div class="hm-empty" style="margin-bottom:14px">
+        <p style="margin:0" class="muted">حسابك لسه مش مربوط بحضانة. اختار حضانتك من القائمة، وبعدها الحضانة بتربطلك طفلك.</p>
+      </div>
+      <form id="fPick">
+        <select id="pickSel"><option value="">بنجيب القائمة…</option></select>
+        <div class="hm-err" id="pickMsg" role="alert" aria-live="assertive"></div>
+        <button class="btn btn-primary btn-block" type="submit" id="pickGo">اختار</button>
+      </form>
+    </div>
+
+    <div id="kidsWrap" hidden>
+      <h2 class="hm-h">أطفالي</h2>
+      <div id="kids"></div>
+    </div>
+
+    <div id="reqWrap" hidden>
+      <h2 class="hm-h">طلبات الربط</h2>
+      <div id="reqs"></div>
+    </div>
+
+    <div id="emptyKids" hidden>
+      <div class="hm-empty">
+        <p style="margin:0 0 6px"><b>لسه مفيش طفل مربوط بحسابك.</b></p>
+        <p class="muted" style="margin:0">الحضانة هي اللي بتربط الطفل بحسابك بعد ما تتأكد من بياناته. لو لسه، كلمهم.</p>
+      </div>
+    </div>
+
+    <h2 class="hm-h">رقم الموبايل</h2>
+    <p class="muted" style="font-size:.85rem;margin-top:0">لو رقمك مسجل عند حضانتك في بيانات طفلك، هنبعتلهم طلب ربط مستني موافقتهم.</p>
+    <form id="fPhone" class="card" novalidate style="margin-bottom:34px">
+      <div class="hm-row">
+        <div class="field" style="margin:0">
+          <label for="ph">رقم الموبايل</label>
+          <input type="tel" id="ph" dir="ltr" style="text-align:start" placeholder="01xxxxxxxxx" autocomplete="tel">
+        </div>
+        <button class="btn btn-primary" type="submit" id="phGo">ابعت طلب ربط</button>
+      </div>
+      <div class="hm-err" id="phMsg" role="alert" aria-live="assertive"></div>
+    </form>
+  </section>
+
+  <section id="needLogin" hidden>
+    <div class="hm-empty">
+      <p style="margin:0 0 10px">لازم تسجل دخول الأول.</p>
+      <p style="margin:0"><a class="btn btn-primary" href="index.html">دخول / حساب جديد</a></p>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function money(n) { return (n == null ? '—' : Number(n).toLocaleString('ar-EG') + ' ج'); }
+  function payLabel(p) {
+    return ({ paid: 'مدفوع', unpaid: 'متأخر', pending: 'مستني مراجعة' })[p] || (p || '—');
+  }
+  function statusTag(st) {
+    if (st === 'pending') return '<span class="hm-tag pend">مستني موافقة الحضانة</span>';
+    if (st === 'approved') return '<span class="hm-tag ok">تمت الموافقة</span>';
+    if (st === 'rejected') return '<span class="hm-tag no">اترفض</span>';
+    return '<span class="hm-tag no">اتلغي</span>';
+  }
+
+  if (!HM.session()) {
+    $('needLogin').hidden = false;
+    return;
+  }
+
+  async function load() {
+    var d = await HM.rpc('parent_home', {});
+    var nur = d && d.nursery;
+    var kids = (d && d.children) || [];
+    var reqs = (d && d.requests) || [];
+    var prof = (d && d.profile) || {};
+
+    $('whoEmail').textContent = (d && d.email) || (HM.session() || {}).email || '—';
+    $('whoPhone').textContent = prof.phone ? ('الرقم المسجل: ' + prof.phone) : '';
+    if (prof.phone) $('ph').value = prof.phone;
+
+    $('nurWrap').hidden = !nur;
+    $('pickWrap').hidden = !!nur;
+    if (nur) {
+      $('nur').innerHTML = '<div class="hm-nur"><h3>' + esc(nur.name) + '</h3>' +
+        '<div class="muted" style="font-size:.88rem">' + esc(nur.city || '') +
+        (nur.phone ? ' · <span dir="ltr">' + esc(nur.phone) + '</span>' : '') + '</div>' +
+        (nur.address ? '<div class="muted" style="font-size:.85rem;margin-top:4px">' + esc(nur.address) + '</div>' : '') +
+        '</div>';
+    }
+
+    $('kids').innerHTML = kids.map(function (k) {
+      return '<div class="hm-kid"><h3>' + esc(k.child_name) + '</h3>' +
+        '<div class="muted" style="font-size:.88rem">' + esc(k.nursery_name) + '</div>' +
+        '<dl>' +
+        '<dt>المجموعة</dt><dd>' + esc(k.age_group || '—') + '</dd>' +
+        '<dt>الشهري</dt><dd>' + money(k.monthly_total) + '</dd>' +
+        '<dt>حالة الدفع</dt><dd>' + esc(payLabel(k.payment)) + '</dd>' +
+        '</dl></div>';
+    }).join('');
+
+    $('reqs').innerHTML = reqs.map(function (q) {
+      return '<div class="hm-req">' +
+        '<b>' + esc(q.child_name || '—') + '</b> — ' + esc(q.nursery_name) + ' ' + statusTag(q.status) +
+        '<div class="muted" style="font-size:.8rem;margin-top:4px">' +
+        (q.kind === 'new_child' ? 'طلب تسجيل طفل جديد' : 'طلب ربط بالطفل') + '</div></div>';
+    }).join('');
+
+    $('kidsWrap').hidden = kids.length === 0;
+    $('reqWrap').hidden = reqs.length === 0;
+    $('emptyKids').hidden = !(nur && kids.length === 0);
+    $('panel').hidden = false;
+  }
+
+  load().catch(function (err) {
+    var m = err.message || '';
+    if (/لازم تسجل|JWT|token/i.test(m)) {
+      HM.signOut();
+      $('needLogin').hidden = false;
+      $('panel').hidden = true;
+    } else {
+      $('panel').hidden = false;
+      $('kids').innerHTML = '<p class="hm-err">' + esc(m || 'مش قادر أجيب البيانات.') + '</p>';
+    }
+  });
+
+  $('out').addEventListener('click', function () {
+    HM.signOut();
+    location.href = 'index.html';
+  });
+
+  /* اختيار الحضانة لو الحساب لسه مش مربوط */
+  HM.rpc('nurseries_public', {}).then(function (rows) {
+    $('pickSel').innerHTML = '<option value="">اختار حضانتك</option>' + (rows || []).map(function (n) {
+      return '<option value="' + esc(n.slug) + '">' + esc(n.name) + (n.city ? ' — ' + esc(n.city) : '') + '</option>';
+    }).join('');
+  }).catch(function () {});
+
+  $('fPick').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var slug = $('pickSel').value;
+    $('pickMsg').textContent = '';
+    if (!slug) { $('pickMsg').textContent = 'اختار حضانتك.'; return; }
+    $('pickGo').disabled = true;
+    try {
+      await HM.rpc('parent_choose_nursery', { p_slug: slug, p_phone: $('ph').value.trim() });
+      await load();
+    } catch (err) {
+      $('pickMsg').textContent = err.message || 'حصلت مشكلة.';
+    } finally {
+      $('pickGo').disabled = false;
+    }
+  });
+
+  /* طلب ربط بالرقم */
+  $('fPhone').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var phone = $('ph').value.trim();
+    $('phMsg').textContent = '';
+    $('phMsg').style.color = '';
+    if (!/^01[0125][0-9]{8}$/.test(phone)) { $('phMsg').textContent = 'رقم الموبايل مش صحيح.'; return; }
+    $('phGo').disabled = true;
+    try {
+      var res = await HM.rpc('parent_request_join', {
+        p: { phone: phone, parent_name: '', kind: 'link' }
+      });
+      var n = (res && res.count) || 0;
+      $('phMsg').style.color = '#17643a';
+      $('phMsg').textContent = n
+        ? 'بعتنا طلب ربط للحضانة. مستني موافقتها.'
+        : 'الرقم ده مش مسجل في بيانات أطفال حضانتك. كلم الحضانة تحدّثه.';
+      await load();
+    } catch (err) {
+      $('phMsg').textContent = err.message || 'حصلت مشكلة.';
+    } finally {
+      $('phGo').disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
