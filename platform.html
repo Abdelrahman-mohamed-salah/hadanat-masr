@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة مالك المنصة — حضانات مصر</title>
+<meta name="theme-color" content="#273a5e">
+<link rel="stylesheet" href="style.css">
+<style>
+  .hm-top { padding: 26px 0 10px; }
+  .hm-top h1 { font-size: 1.45rem; margin: 0 0 6px; }
+  .muted { color: #6b7280; }
+  .hm-err { color: #b3261e; font-weight: 700; min-height: 1.4em; }
+  .hm-cap { margin: 12px 0 4px; min-height: 65px; }
+  .hm-stats { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin: 16px 0; }
+  .hm-stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; }
+  .hm-stat b { display: block; font-size: 1.5rem; color: #273a5e; }
+  .hm-stat span { font-size: .85rem; color: #6b7280; }
+  @media (max-width: 640px) { .hm-stats { grid-template-columns: 1fr 1fr; } }
+  .hm-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+  .hm-table th, .hm-table td { padding: 10px 12px; text-align: start; border-bottom: 1px solid #f1f2f4; font-size: .9rem; }
+  .hm-table th { background: #fafbfc; font-size: .8rem; color: #6b7280; font-weight: 700; }
+  .hm-table tr:last-child td { border-bottom: 0; }
+  .hm-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+  .hm-tag.on { background: #e7f7ee; color: #17643a; }
+  .hm-tag.off { background: #fdecea; color: #b3261e; }
+  .hm-tag.base { background: #eef2ff; color: #3730a3; }
+  .hm-del { color: #b3261e; background: none; border: 0; cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
+  .hm-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="hm-top">
+    <h1>لوحة مالك المنصة</h1>
+    <p class="muted">كل الحضانات المشتركة على حضانات مصر، وبياناتها من فوق بس (أعداد، مش محتوى).</p>
+  </div>
+
+  <form id="login" class="card" style="max-width:420px;margin:18px 0 40px" novalidate>
+    <div class="field">
+      <label for="email">إيميل المالك</label>
+      <input type="email" id="email" dir="ltr" style="text-align:start" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="pass">الباسورد</label>
+      <input type="password" id="pass" dir="ltr" style="text-align:start" autocomplete="current-password">
+    </div>
+    <div class="hm-cap" id="cap"></div>
+    <div class="hm-err" id="msg" role="alert" aria-live="assertive"></div>
+    <button class="btn btn-navy btn-block" type="submit" id="go">دخول</button>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="hm-stats">
+      <div class="hm-stat"><b id="sNurseries">0</b><span>حضانة مشتركة</span></div>
+      <div class="hm-stat"><b id="sChildren">0</b><span>طفل مسجل</span></div>
+      <div class="hm-stat"><b id="sStaff">0</b><span>حساب فريق</span></div>
+    </div>
+    <div class="hm-scroll">
+      <table class="hm-table">
+        <thead>
+          <tr>
+            <th>الحضانة</th><th>الرابط</th><th>المدينة</th><th>أطفال</th><th>أهل</th>
+            <th>فريق</th><th>مدفوعات</th><th>الحالة</th><th>بدأت</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:14px 0 40px;font-size:.85rem" id="note"></p>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="hm.js"></script>
+<script>
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const BASE_ID = '11111111-1111-4111-8111-111111111111';
+  let data = [];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function when(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function render() {
+    $('sNurseries').textContent = data.length;
+    $('sChildren').textContent = data.reduce(function (n, r) { return n + Number(r.children || 0); }, 0);
+    $('sStaff').textContent = data.reduce(function (n, r) { return n + Number(r.staff || 0); }, 0);
+    $('rows').innerHTML = data.map(function (r) {
+      const base = r.id === BASE_ID;
+      return '<tr>' +
+        '<td><b>' + esc(r.name) + '</b></td>' +
+        '<td dir="ltr" style="text-align:start">' + esc(r.slug) + '</td>' +
+        '<td>' + esc(r.city || '—') + '</td>' +
+        '<td>' + esc(r.children) + '</td>' +
+        '<td>' + esc(r.parents) + '</td>' +
+        '<td>' + esc(r.staff) + '</td>' +
+        '<td>' + esc(r.payments) + '</td>' +
+        '<td><span class="hm-tag ' + (r.status === 'active' ? 'on' : 'off') + '">' + esc(r.status) + '</span>' +
+          (base ? ' <span class="hm-tag base">الأساسية</span>' : '') + '</td>' +
+        '<td>' + esc(when(r.created_at)) + '</td>' +
+        '<td>' + (base ? '' : '<button class="hm-del" data-id="' + esc(r.id) + '" data-name="' + esc(r.name) + '">حذف</button>') + '</td>' +
+        '</tr>';
+    }).join('');
+    $('note').textContent = data.length ? '' : 'مفيش حضانات لسه.';
+  }
+
+  async function load() {
+    $('msg').textContent = '';
+    try {
+      const out = await HM.rpc('platform_overview', {});
+      data = Array.isArray(out) ? out : [];
+      $('login').hidden = true;
+      $('panel').hidden = false;
+      render();
+    } catch (err) {
+      $('msg').textContent = /مش مسموح/.test(err.message || '') ? 'الحساب ده مش مالك المنصة.' : (err.message || 'مش قادر أجيب البيانات.');
+    }
+  }
+
+  HM.captchaMount('cap').catch(function () {});
+
+  $('login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('go').disabled = true;
+    try {
+      await HM.signIn($('email').value.trim(), $('pass').value, 'cap');
+      await load();
+    } catch (err) {
+      $('msg').textContent = /invalid|credentials|grant/i.test(err.message || '') ? 'الإيميل أو الباسورد مش صح.' : (err.message || 'حصلت مشكلة.');
+      HM.captchaReset('cap');
+    } finally {
+      $('go').disabled = false;
+    }
+  });
+
+  $('rows').addEventListener('click', async function (e) {
+    const b = e.target.closest('.hm-del');
+    if (!b) return;
+    const name = b.dataset.name;
+    if (!confirm('متأكد إنك عايز تمسح «' + name + '» وكل بياناتها؟ الخطوة دي مش بترجع.')) return;
+    b.disabled = true;
+    try {
+      await HM.rpc('platform_delete_nursery', { p_id: b.dataset.id });
+      await load();
+    } catch (err) {
+      $('note').textContent = err.message || 'مش قادر أمسح الحضانة.';
+      b.disabled = true;
+    }
+  });
+
+  if (HM.session()) load();
+})();
+</script>
+</body>
+</html>
