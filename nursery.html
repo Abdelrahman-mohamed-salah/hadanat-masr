@@ -32,10 +32,17 @@
   .hm-acts .btn { padding: 5px 12px; font-size: .82rem; }
   .btn-ghost { background: #fff; border: 1px solid #e5e7eb; color: #b3261e; border-radius: 10px; cursor: pointer; font: inherit; }
   .hm-tag.cnt { background: #fff4e5; color: #8a5a00; }
+  .hm-act-bar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: #fff4e5; border: 1px solid #f0d9b5; color: #8a5a00; border-radius: 12px; padding: 10px 14px; margin: 14px 0 0; font-size: .88rem; }
+  .hm-act-bar b { color: #6b4400; }
+  .hm-btn { padding: 5px 12px; border-radius: 8px; border: 1px solid #f0d9b5; background: #fff; color: #8a5a00; font: inherit; font-size: .82rem; cursor: pointer; }
 </style>
 </head>
 <body>
 <main class="wrap">
+  <div class="hm-act-bar" id="actBar" hidden>
+    <span>أنت داخل لوحة <b id="actName">—</b> كمالك المنصة.</span>
+    <button class="hm-btn" id="actBack" type="button">رجوع لوحة المالك</button>
+  </div>
   <div class="hm-top">
     <h1>لوحة الحضانة</h1>
     <p class="muted">ادخل بحساب حضانتك — هتشوف بيانات حضانتك بس، مفيش حضانة تانية بتظهر هنا.</p>
@@ -218,12 +225,28 @@
 
       $('login').hidden = true;
       $('panel').hidden = false;
+
+      try {
+        const act = await HM.rpc('platform_acting', {});
+        if (act && act.acting) {
+          $('actName').textContent = act.name || '—';
+          $('actBar').hidden = false;
+        } else {
+          $('actBar').hidden = true;
+        }
+      } catch (e) { $('actBar').hidden = true; }
     } catch (err) {
       $('msg').textContent = /JWT|token|لازم تسجل/i.test(err.message || '')
         ? 'الجلسة انتهت. سجل دخول تاني.' : (err.message || 'مش قادر أجيب البيانات.');
       if (!HM.session()) { $('login').hidden = false; $('panel').hidden = true; }
     }
   }
+
+  $('actBack').addEventListener('click', async function () {
+    this.disabled = true;
+    try { await HM.rpc('platform_close_nursery', {}); } catch (e) {}
+    location.href = 'platform.html';
+  });
 
   HM.captchaMount('cap').catch(function () {});
 
