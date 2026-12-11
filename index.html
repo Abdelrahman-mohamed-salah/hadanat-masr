@@ -145,9 +145,15 @@
     $('sNur').innerHTML = '<option value="">مش قادر أجيب قائمة الحضانات</option>';
   });
 
+  function isStaff(who) {
+    if (!who) return false;
+    if (who.can_review) return true;
+    return ['owner', 'admin', 'director', 'teacher'].indexOf(who.nursery_role) >= 0;
+  }
+
   function goByRole(who) {
     if (who && who.platform) { location.href = 'platform.html'; return true; }
-    if (who && (who.staff || who.can_review)) { location.href = 'nursery.html'; return true; }
+    if (isStaff(who)) { location.href = 'nursery.html'; return true; }
     if (who && (who.nursery_slug || who.children > 0 || who.pending > 0)) { location.href = 'parent.html'; return true; }
     return false;
   }
